@@ -1,0 +1,34 @@
+{
+  "name": "atm_vol_zscore",
+  "family": "vol_risk_premium",
+  "description": "ATM implied-vol z-score (mean-reversion / vol-risk-premium proxy): standardise 1M ATM vol against a 60-obs trailing window; lean long vol when cheap vs its own history, short when rich. Causal/point-in-time-safe; mapped to a bounded position and marked on ATM-vol changes.",
+  "registered_at": "2026-06-23",
+  "forward_horizon": 5,
+  "params": {
+    "tenor": "1M",
+    "window": 60,
+    "min_periods": 20,
+    "max_position": 1.0,
+    "full_at": 2.0
+  },
+  "kill_bars": [
+    {
+      "metric": "ic",
+      "op": "<",
+      "threshold": 0.0,
+      "rationale": "No predictive power: information coefficient turned non-positive over the evaluation window."
+    },
+    {
+      "metric": "hit_rate",
+      "op": "<",
+      "threshold": 0.45,
+      "rationale": "Directional accuracy materially below 50% after costs."
+    },
+    {
+      "metric": "n",
+      "op": "<",
+      "threshold": 60.0,
+      "rationale": "Insufficient evaluated observations to trust the metrics."
+    }
+  ]
+}

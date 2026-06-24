@@ -1,0 +1,56 @@
+# =============================================================================
+# fxsys base configuration (defaults).
+# Overlaid by configs/env/<APP_ENV>.yaml when APP_ENV is set (default: local).
+# String values may reference environment variables: ${VAR} or ${VAR:-default}.
+# Unknown keys are rejected (extra="forbid") — typos fail loudly at startup.
+# =============================================================================
+
+app:
+  name: fxsys
+  env: local
+  timezone: UTC
+
+storage:
+  # Root directory of the append-only parquet lake (configurable; never hardcode
+  # an absolute path — override per machine in the env overlay or via ${VAR}).
+  root: ${FXSYS_LAKE_ROOT:-./data/lake}
+  compression: snappy
+
+logging:
+  config_file: ./logging.yaml
+
+marketdata:
+  # Default provider used by the CLI ("mock" | "bloomberg").
+  provider: mock
+  mock:
+    seed: 20240101
+
+  # --- data-driven instrument universe ---------------------------------------
+  # Adding a pair/tenor/delta here needs NO code change.
+  tenors: ["ON", "1W", "2W", "1M", "2M", "3M", "6M", "9M", "1Y", "2Y"]
+  deltas: [10, 25]
+  pairs: ["EURUSD", "USDJPY", "GBPUSD", "USDCHF", "AUDUSD", "USDMXN"]
+
+session:
+  # Live (no-daemon) monitoring sessions. Always finite & foreground.
+  default_interval: 15m
+  default_duration: 2h
+  max_duration: 24h
+  max_ticks: 256
+  alert_score_threshold: 2.0
+
+signals:
+  # Pre-registered signal manifests (kill-bars, registration dates) live here.
+  manifest_dir: ./configs/signals
+  min_history: 20        # trailing obs required before a signal is emitted
+  forward_horizon: 5     # steps ahead used by point-in-time evaluation
+
+backtest:
+  cost_per_turn: 0.0005  # vol points charged per unit of position turnover
+  max_position: 1.0      # |mapped position| cap
+
+bloomberg:
+  # Placeholders only; the supported data path is xbbg/BQL (see ARCHITECTURE.md).
+  host: ${BLOOMBERG_HOST:-127.0.0.1}
+  port: ${BLOOMBERG_PORT:-8194}
+  ticker_map: {}
